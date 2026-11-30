@@ -42,7 +42,7 @@ h2{font-size:26px;margin-bottom:6px}
 .opt.wrong{background:#ff8f8f;box-shadow:0 5px 0 #c94b4b;color:#fff;opacity:.75}
 #qfb{min-height:28px;margin-top:14px;text-align:center;font-size:16px;line-height:1.5}
 #qfb.tip.miss{background:#ffe0e0}
-.dot.help{background:#ff9f1a;border-color:#b8500a}
+
 .stickerCard{background:#ffe14d;border:6px dashed #fff;outline:6px solid #ffe14d;border-radius:28px;padding:26px 24px;max-width:430px;width:100%;text-align:center;transform:rotate(-3deg);box-shadow:0 18px 40px rgba(0,0,0,.4);animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
 .card.bare{background:none;box-shadow:none;overflow:visible}
 .world.locked{filter:grayscale(.85) brightness(.85)}
@@ -53,7 +53,6 @@ h2{font-size:26px;margin-bottom:6px}
 .stickerCard p{font-size:16px;line-height:1.45;margin-bottom:14px}
 .tbox{display:flex;gap:6px;justify-content:center;align-items:center;transform:rotate(3deg)}
 .tbox input{font:inherit;font-size:20px;padding:10px 12px;border-radius:12px;border:3px solid #2a2150;width:150px;text-align:center}
-#tmsg{min-height:22px;margin-top:8px;font-weight:bold;color:#8a2a00}
 @keyframes pop{from{transform:rotate(-3deg) scale(.3);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
 .qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;color:#6a5acd;font-weight:bold}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#e2dcf7;margin-right:6px;border:2px solid #c9bff0}
@@ -117,15 +116,6 @@ h2{font-size:26px;margin-bottom:6px}
   </div>
 </div>
 
-<div id="sticker" class="overlay hidden" style="z-index:30">
-  <div class="stickerCard" id="stickerCard">
-    <div class="stk">🙋</div>
-    <div class="stkTitle">Be en lärare förklara!</div>
-    <p>Du har svarat fel två gånger. Räck upp handen så hjälper läraren dig att förstå uppgiften.</p>
-    <div class="tbox"><input id="tcode" type="password" inputmode="numeric" autocomplete="off" placeholder="Lärarkod"><button class="btn" id="tok">Lås upp</button></div>
-    <div id="tmsg"></div>
-  </div>
-</div>
 
 <div id="touch" class="hidden">
   <div class="grp"><button id="tL">◀</button><button id="tR">▶</button></div>
@@ -434,7 +424,7 @@ function makePool(wi,n){
 
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* ===== LÄRARKOD – ändra här om du vill byta kod ===== */
-const TEACHER_CODE='4321';
+const TEACHER_CODE='940236';
 function teacherCode(){return TEACHER_CODE}
 /* En värld är öppen om eleven klarat världen innan (cleared) ELLER om läraren låst upp den med koden (unlocked) */
 function isOpen(i){return i===0||!!save.done[i-1]||!!save.teach[i]}
@@ -639,7 +629,7 @@ let quiz=null;
 function openGate(tx){
   const g=L.gates.find(g=>g.x===tx&&!g.open);if(!g||st!=='play')return;
   st='question';curGate=g;keys.left=keys.right=keys.jump=false;p.vx=0;
-  quiz={g,i:0,tries:0,res:[],lock:false,helped:false};
+  quiz={g,i:0,tries:0,res:[],lock:false};
   $('qm').classList.remove('hidden');showQ();
 }
 function dots(){return quiz.g.qs.map((_,i)=>{const r=quiz.res[i];return `<i class="dot ${r||''} ${i===quiz.i&&!r?'cur':''}"></i>`}).join('')}
@@ -664,10 +654,10 @@ function answer(b){
   if(b.dataset.v===q.a){
     quiz.lock=true;b.classList.add('right');SND.right();
     [...$('qopts').children].forEach(x=>x.disabled=true);
-    const helped=quiz.helped,first=quiz.tries===0&&!helped,pts=helped?5:first?20:10;
-    quiz.res[quiz.i]=helped?'help':first?'ok':'ok2';L.asked++;if(first)L.first++;L.score+=pts;hud(true);
+    const first=quiz.tries===0,pts=first?20:10;
+    quiz.res[quiz.i]=first?'ok':'ok2';L.asked++;if(first)L.first++;L.score+=pts;hud(true);
     $('qdots').innerHTML=dots();$('qtries').innerHTML='';
-    $('qfb').innerHTML=(helped?['Rätt! Bra att du frågade om hjälp 🙌','Nu sitter det! 🧠']:first?['Rätt! 🎉','Snyggt! 🌟','Klockrent! ✅','Grymt! 💪']:['Rätt på andra försöket! 👍','Bra kämpat! 💪'])[Math.floor(Math.random()*2)]+` +${pts}`;
+    $('qfb').innerHTML=(first?['Rätt! 🎉','Snyggt! 🌟','Klockrent! ✅','Grymt! 💪']:['Rätt på andra försöket! 👍','Bra kämpat! 💪'])[Math.floor(Math.random()*2)]+` +${pts}`;
     $('qfb').className='';
     setTimeout(nextQ,850);
   }else{
@@ -678,37 +668,24 @@ function answer(b){
       $('qtries').innerHTML=`Försök kvar: ${'●'.repeat(left)}${'○'.repeat(TRIES-left)}`;
       $('qfb').innerHTML=`Inte riktigt – du har ett försök till!<br>💡 ${fr(WORLDS[L.wi].hint)}`;$('qfb').className='tip';
     }else{
-      quiz.lock=true;quiz.helped=true;L.helps++;
+      quiz.lock=true;L.helps++;
       [...$('qopts').children].forEach(x=>x.disabled=true);
-      $('qtries').innerHTML='';$('qfb').innerHTML='';$('qfb').className='';
-      setTimeout(showSticker,450);
+      $('qtries').innerHTML='';$('qfb').innerHTML='Hoppsan! Du behöver göra om den här porten och porten innan. 🔄';$('qfb').className='tip';
+      setTimeout(resetGates,1800);
     }
   }
 }
-function showSticker(){
-  $('sticker').classList.remove('hidden');$('tcode').value='';$('tmsg').textContent='';
-  setTimeout(()=>$('tcode').focus(),50);
+function resetGates(){
+  $('qm').classList.add('hidden');
+  const gi=L.gates.indexOf(curGate);
+  const toReset=gi>0?[L.gates[gi-1],curGate]:[curGate];
+  for(const g of toReset){g.open=false;g.anim=0;for(let r=0;r<GROUND;r++)setT(g.x,r,3);g.qs=makePool(L.wi,QPG)}
+  L.cp=Math.max(2,(gi>0?L.gates[gi-1]:curGate).x-6);
+  quiz=null;spawnPlayer();p.inv=90;hud(true);st='play';
 }
-function tryUnlock(){
-  const v=$('tcode').value.trim();
-  if(v&&v===teacherCode()){
-    $('sticker').classList.add('hidden');SND.right();
-    quiz.tries=0;quiz.lock=false;
-    const btns=shuffle([...$('qopts').children]);btns.forEach(x=>{x.disabled=false;x.classList.remove('wrong');$('qopts').appendChild(x)});
-    [...$('qopts').children].forEach((x,i)=>x.querySelector('.k').textContent=i+1);
-    if(CMP.includes(quiz.g.qs[quiz.i].a)){const o=[...$('qopts').children].sort((a,b)=>CMP.indexOf(a.dataset.v)-CMP.indexOf(b.dataset.v));o.forEach((x,i)=>{$('qopts').appendChild(x);x.querySelector('.k').textContent=i+1})}
-    $('qtries').innerHTML=`Försök kvar: ${'●'.repeat(TRIES)}`;
-    $('qfb').innerHTML='Upplåst av läraren 🔓 Nu får du försöka igen!';$('qfb').className='tip';
-  }else{
-    SND.wrong();$('tmsg').textContent='Fel kod – det är läraren som låser upp 🙂';
-    const st=$('stickerCard');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');$('tcode').value='';
-  }
-}
-$('tok').onclick=tryUnlock;
-$('tcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tryUnlock()}e.stopPropagation()});
 function nextQ(){
   if(!quiz)return;
-  quiz.i++;quiz.helped=false;
+  quiz.i++;
   if(quiz.i<QPG){showQ();return}
   const g=quiz.g,ok=quiz.res.filter(r=>r==='ok').length;
   $('qbar').innerHTML='';$('qopts').innerHTML='';$('qtries').innerHTML='';
@@ -734,7 +711,7 @@ function win(){
   const last=L.wi===WORLDS.length-1;
   showMsg(`<div style="font-size:60px">😄</div><h2>${last?'Du klarade hela kapitlet!':'Banan klar!'}</h2>
    <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
-   <p>Poäng: <b>${L.score}</b> · Mynt: <b>${L.coinsN}</b> · Rätt direkt: <b>${L.first}/${L.asked}</b> · Fick hjälp: <b>${L.helps}</b></p>
+   <p>Poäng: <b>${L.score}</b> · Mynt: <b>${L.coinsN}</b> · Rätt direkt: <b>${L.first}/${L.asked}</b> · Fick göra om: <b>${L.helps}</b></p>
    <p style="margin-top:6px;opacity:.75">${stars===3?'Nästan allt rätt på första försöket – superbra!':'Spela igen för att jaga tre stjärnor! (minst 90 % rätt direkt)'}</p>
    <div style="margin-top:14px">${last?'':`<button class="btn" id="nextB">Nästa värld ▶</button>`}
    <button class="btn alt" id="againB">Spela igen ↻</button><button class="btn alt" id="menuB">Meny</button></div>`);
@@ -922,7 +899,7 @@ function loop(now){accT+=Math.min(5,(now-last)/16.667);last=now;while(accT>=1){u
 /* ================= INPUT ================= */
 const KL=['ArrowLeft','a','A'],KR=['ArrowRight','d','D'],KJ=['ArrowUp','w','W',' ','Spacebar'];
 addEventListener('keydown',e=>{
-  if(st==='question'){if(!$('sticker').classList.contains('hidden'))return;const n=parseInt(e.key);if(n>=1&&n<=4){const b=$('qopts').children[n-1];if(b)answer(b)}return}
+  if(st==='question'){const n=parseInt(e.key);if(n>=1&&n<=4){const b=$('qopts').children[n-1];if(b&&!b.disabled)answer(b)}return}
   if(st==='intro'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('goBtn').click();return}
   if(KL.includes(e.key))keys.left=true;
   if(KR.includes(e.key))keys.right=true;
