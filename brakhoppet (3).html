@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bråkhoppet – kapitel 2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#1b1340;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#2a2150;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+.hidden{display:none!important}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,50,.55);backdrop-filter:blur(3px);z-index:20}
+.card{background:#fffaf0;border-radius:22px;padding:24px 26px;max-width:640px;width:100%;box-shadow:0 10px 0 #c9b98f,0 20px 50px rgba(0,0,0,.4);max-height:94vh;overflow:auto}
+h1{font-size:clamp(30px,6vw,54px);color:#ff7a1a;text-shadow:3px 3px 0 #2a2150;letter-spacing:1px;text-align:center}
+h2{font-size:26px;margin-bottom:6px}
+.sub{text-align:center;opacity:.75;margin:4px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.world{border:none;border-radius:16px;padding:12px 8px;cursor:pointer;font:inherit;color:#fff;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .1s}
+.world:hover:not(:disabled){transform:translateY(-3px)}
+.world:disabled{filter:grayscale(1) brightness(.8);cursor:not-allowed}
+.world b{display:block;font-size:15px;margin:4px 0 2px;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+.world small{display:block;font-size:12px;opacity:.95}
+.world .st{font-size:16px;margin-top:4px;letter-spacing:2px}
+.world .n{font-size:22px;font-weight:bold}
+.how{margin-top:16px;font-size:14px;line-height:1.5;background:#f1e8d2;border-radius:12px;padding:10px 14px}
+.btn{border:none;border-radius:14px;padding:12px 20px;font:inherit;font-size:18px;font-weight:bold;cursor:pointer;background:#ff7a1a;color:#fff;box-shadow:0 5px 0 #b8500a;margin:6px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b8500a}
+.btn.alt{background:#6a5acd;box-shadow:0 5px 0 #3f338f}
+.center{text-align:center}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;z-index:10;pointer-events:none;color:#fff;font-weight:bold;font-size:clamp(13px,2.2vw,18px);text-shadow:2px 2px 0 rgba(0,0,0,.45)}
+#hud .box{background:rgba(30,20,70,.45);border-radius:12px;padding:6px 12px;display:flex;gap:14px;align-items:center}
+#hud button{pointer-events:auto;background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:10px;padding:4px 10px;font:inherit;cursor:pointer}
+/* question */
+.qcard{max-width:560px}
+.qhead{display:flex;justify-content:space-between;font-size:14px;font-weight:bold;color:#6a5acd;margin-bottom:10px}
+#qtext{font-size:clamp(20px,4vw,26px);line-height:1.6;text-align:center;margin:10px 0 18px}
+#qopts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:none;border-radius:14px;padding:14px 8px;font:inherit;font-size:clamp(20px,4vw,26px);font-weight:bold;cursor:pointer;background:#e9e3ff;color:#2a2150;box-shadow:0 5px 0 #b7acee;min-height:68px}
+.opt:hover:not(:disabled){background:#ddd4ff}
+.opt .k{font-size:12px;opacity:.5;display:block;font-weight:normal}
+.opt.right{background:#5fd37a;box-shadow:0 5px 0 #2e9a4a;color:#fff}
+.opt.wrong{background:#ff8f8f;box-shadow:0 5px 0 #c94b4b;color:#fff;opacity:.75}
+#qfb{min-height:28px;margin-top:14px;text-align:center;font-size:16px;line-height:1.5}
+#qfb.tip.miss{background:#ffe0e0}
+.dot.help{background:#ff9f1a;border-color:#b8500a}
+.stickerCard{background:#ffe14d;border:6px dashed #fff;outline:6px solid #ffe14d;border-radius:28px;padding:26px 24px;max-width:430px;width:100%;text-align:center;transform:rotate(-3deg);box-shadow:0 18px 40px rgba(0,0,0,.4);animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+.card.bare{background:none;box-shadow:none;overflow:visible}
+.world.locked{filter:grayscale(.85) brightness(.85)}
+.waitTag{font-size:12px;font-weight:bold;margin-top:6px;background:rgba(0,0,0,.25);border-radius:8px;padding:3px 4px}
+.stickerCard.shake{animation:shake .35s}
+.stk{font-size:72px;line-height:1}
+.stkTitle{font-size:clamp(28px,6vw,38px);font-weight:900;color:#2a2150;margin:8px 0 6px;text-shadow:2px 2px 0 #fff}
+.stickerCard p{font-size:16px;line-height:1.45;margin-bottom:14px}
+.tbox{display:flex;gap:6px;justify-content:center;align-items:center;transform:rotate(3deg)}
+.tbox input{font:inherit;font-size:20px;padding:10px 12px;border-radius:12px;border:3px solid #2a2150;width:150px;text-align:center}
+#tmsg{min-height:22px;margin-top:8px;font-weight:bold;color:#8a2a00}
+@keyframes pop{from{transform:rotate(-3deg) scale(.3);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;color:#6a5acd;font-weight:bold}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#e2dcf7;margin-right:6px;border:2px solid #c9bff0}
+.dot.cur{border-color:#6a5acd;background:#fff}
+.dot.ok{background:#5fd37a;border-color:#2e9a4a}
+.dot.ok2{background:#ffd23f;border-color:#c99a00}
+.dot.miss{background:#ff8f8f;border-color:#c94b4b}
+#qfb.tip{background:#fff1c2;border-radius:12px;padding:8px 12px}
+.bar{display:flex;height:46px;border:3px solid #2a2150;border-radius:8px;overflow:hidden;margin:4px auto 6px;max-width:420px}
+.bar div{flex:1;border-right:2px solid #2a2150;background:#fff}
+.bar div:last-child{border-right:none}
+.bar div.on{background:#ff9f1a}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.15;margin:0 .1em}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 .18em}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.stars{font-size:46px;letter-spacing:6px;margin:8px 0}
+#touch{position:fixed;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;z-index:15;pointer-events:none}
+#touch .grp{display:flex;gap:14px}
+#touch button{pointer-events:auto;width:74px;height:74px;border-radius:50%;border:3px solid rgba(255,255,255,.6);background:rgba(30,20,70,.35);color:#fff;font-size:30px;touch-action:none}
+#touch button.on{background:rgba(255,255,255,.35)}
+#rot{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:6px 12px;border-radius:10px;font-size:13px;z-index:11;pointer-events:none}
+@media (orientation:landscape){#rot{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="box"><span id="hWorld"></span></div>
+  <div class="box"><span id="hHearts"></span><span id="hCoins"></span><span id="hGates"></span><span id="hScore"></span><button id="hMenu" title="Meny">☰</button><button id="hSnd" title="Ljud">🔊</button></div>
+</div>
+<div id="rot" class="hidden">Tips: vänd mobilen på bredden 📱↔️</div>
+
+<div id="menu" class="overlay">
+  <div class="card">
+    <h1>Bråkhoppet 😊</h1>
+    <p class="sub">Kapitel 2 – bråk, decimaltal, procent och sannolikhet</p>
+    <div class="grid" id="worlds"></div>
+    <div class="how">
+      <b>Så spelar du:</b> Spring med <b>← →</b> (eller A/D) och hoppa med <b>mellanslag</b> / <b>↑</b>.
+      Varje bana har <b>frågeportar 🚪</b> – svara rätt för att öppna dem och komma vidare.
+      Hoppa på de sura klumparna, ta mynt och slå i <b>?-blocken</b> underifrån.
+      Vid varje port får du <b>5 uppgifter</b> med <b>2 försök</b> per uppgift. Missar du båda försöken får du be läraren om hjälp – först då kan du fortsätta. Svarar du rätt direkt på nästan allt får du ⭐⭐⭐. Klarar du en värld öppnas nästa.
+    </div>
+    <p class="center" style="margin-top:10px;font-size:13px"><a href="#" id="teachBtn" style="color:#6a5acd">🔒 Lärarinställningar</a></p>
+  </div>
+</div>
+
+<div id="msg" class="overlay hidden"><div class="card center" id="msgBody"></div></div>
+
+<div id="qm" class="overlay hidden">
+  <div class="card qcard" id="qcard">
+    <div class="qhead"><span id="qtag"></span><span id="qnum"></span></div>
+    <div class="qmeta"><span id="qdots"></span><span id="qtries"></span></div>
+    <div id="qbar"></div>
+    <div id="qtext"></div>
+    <div id="qopts"></div>
+    <div id="qfb"></div>
+
+  </div>
+</div>
+
+<div id="sticker" class="overlay hidden" style="z-index:30">
+  <div class="stickerCard" id="stickerCard">
+    <div class="stk">🙋</div>
+    <div class="stkTitle">Be en lärare förklara!</div>
+    <p>Du har svarat fel två gånger. Räck upp handen så hjälper läraren dig att förstå uppgiften.</p>
+    <div class="tbox"><input id="tcode" type="password" inputmode="numeric" autocomplete="off" placeholder="Lärarkod"><button class="btn" id="tok">Lås upp</button></div>
+    <div id="tmsg"></div>
+  </div>
+</div>
+
+<div id="touch" class="hidden">
+  <div class="grp"><button id="tL">◀</button><button id="tR">▶</button></div>
+  <div class="grp"><button id="tJ">⤒</button></div>
+</div>
+
+<script>
+"use strict";
+/* ================= FRÅGOR ================= */
+function Q(t,a,w,bar){return {t,a,w,bar}}
+const CMP=['<','=','>'];
+const WORLDS=[
+{name:'Bråkbacken',topic:'Tal i bråkform',sky:['#6ec3ff','#d9f3ff'],hill:'#8fd88a',hill2:'#6cbf6a',ground:'#b8743c',grass:'#45c24a',col:'#ff9f1a',gates:5,
+ hint:'Nämnaren (nere) = hur många lika delar det finns. Täljaren (uppe) = hur många delar du räknar.',
+ qs:[
+ Q('Hur stor andel är vit?','[2/3]',['[1/3]','[3/2]','[2/5]'],[3,1]),
+ Q('Hur stor andel är vit?','[3/4]',['[1/4]','[4/3]','[3/5]'],[4,1]),
+ Q('Hur stor andel är vit?','[1/4]',['[3/4]','[1/3]','[4/1]'],[4,3]),
+ Q('Hur stor andel är vit?','[3/5]',['[2/5]','[3/2]','[5/3]'],[5,2]),
+ Q('Hur stor andel är vit?','[4/9]',['[5/9]','[4/5]','[9/4]'],[9,5]),
+ Q('Hur stor andel är vit?','[7/10]',['[3/10]','[7/3]','[10/7]'],[10,3]),
+ Q('Hur stor andel är vit?','[1/3]',['[2/3]','[1/2]','[3/1]'],[3,2]),
+ Q('Hur stor andel är vit?','[5/8]',['[3/8]','[5/3]','[8/5]'],[8,3]),
+ Q('Hur stor andel är vit?','[1/5]',['[4/5]','[1/4]','[5/1]'],[5,4]),
+ Q('Hur stor andel är färgad?','[3/10]',['[7/10]','[3/7]','[10/3]'],[10,3]),
+ Q('Skriv 2[2/3] i bråkform.','[8/3]',['[4/3]','[6/3]','[7/3]']),
+ Q('Skriv 1[3/4] i bråkform.','[7/4]',['[4/4]','[6/4]','[13/4]']),
+ Q('Skriv 1[4/5] i bråkform.','[9/5]',['[5/5]','[14/5]','[8/5]']),
+ Q('Skriv [7/2] i blandad form.','3[1/2]',['2[1/2]','3[1/7]','7[1/2]'])
+]},
+{name:'Jämförelsedalen',topic:'Jämföra, förlänga & förkorta',sky:['#ffb27a','#ffe7c9'],hill:'#e7b56b',hill2:'#d39a4c',ground:'#9b5a2e',grass:'#7cc443',col:'#ff6f61',gates:5,
+ hint:'Ju större nämnare, desto mindre bitar. Förläng/förkorta = gånga/dela täljare OCH nämnare med samma tal.',
+ qs:[
+ Q('Vilket tecken ska stå i rutan?<br>[1/4] ▢ [1/3]','<',['>','=']),
+ Q('Vilket tecken ska stå i rutan?<br>[1/3] ▢ [1/5]','>',['<','=']),
+ Q('Vilket tecken ska stå i rutan?<br>[1/5] ▢ [1/6]','>',['<','=']),
+ Q('Vilket tecken ska stå i rutan?<br>[2/5] ▢ [3/10]','>',['<','=']),
+ Q('Vilket tecken ska stå i rutan?<br>[3/4] ▢ [5/6]','<',['>','=']),
+ Q('Vilket tecken ska stå i rutan?<br>[4/5] ▢ [2/3]','>',['<','=']),
+ Q('Förläng [3/4] med 2.','[6/8]',['[5/6]','[3/8]','[6/4]']),
+ Q('Förläng [2/3] med 4.','[8/12]',['[6/7]','[8/3]','[2/12]']),
+ Q('Förläng [5/6] så att nämnaren blir 18.','[15/18]',['[5/18]','[17/18]','[10/18]']),
+ Q('Minsta gemensamma nämnare för [3/4] och [5/8]?','8',['4','12','32']),
+ Q('Minsta gemensamma nämnare för [1/6] och [1/4]?','12',['10','24','6']),
+ Q('Vilket tal är störst, [7/9] eller [2/3]?','[7/9]',['[2/3]','lika stora']),
+ Q('Förkorta [6/15] med 3.','[2/5]',['[3/5]','[2/15]','[3/12]']),
+ Q('Skriv [12/16] i enklaste form.','[3/4]',['[6/8]','[2/3]','[4/5]']),
+ Q('Skriv [10/12] i enklaste form.','[5/6]',['[2/3]','[5/12]','[4/6]']),
+ Q('Skriv [20/30] i enklaste form.','[2/3]',['[10/15]','[2/30]','[1/3]']),
+ Q('Skriv [25/40] i enklaste form.','[5/8]',['[5/4]','[2/4]','[1/2]'])
+]},
+{name:'Blandade berget',topic:'Bråkform & blandad form',sky:['#8fa8ff','#e1e8ff'],hill:'#a7b6e6',hill2:'#8696cf',ground:'#7a6a8f',grass:'#6fd0a0',col:'#7b6cff',gates:5,
+ hint:'En hel = nämnaren delar. 2[1/4]: 2 hela = [8/4], plus [1/4] blir [9/4]. Åt andra hållet: dela täljaren med nämnaren – resten blir bråket.',
+ qs:[
+ Q('Skriv [5/4] i blandad form.','1[1/4]',['1[1/5]','4[1/5]','5[1/4]']),
+ Q('Skriv 2[2/5] i bråkform.','[12/5]',['[4/5]','[9/5]','[22/5]']),
+ Q('Skriv 1[3/4] i bråkform.','[7/4]',['[4/4]','[13/4]','[3/4]']),
+ Q('Skriv 3[1/2] i bråkform.','[7/2]',['[4/2]','[31/2]','[6/2]']),
+ Q('Skriv 1[7/8] i bråkform.','[15/8]',['[8/8]','[17/8]','[7/8]']),
+ Q('Skriv 4[1/4] i bråkform.','[17/4]',['[5/4]','[16/4]','[41/4]']),
+ Q('Skriv 2[5/6] i bråkform.','[17/6]',['[7/6]','[12/6]','[25/6]']),
+ Q('Skriv 4[3/8] i bråkform.','[35/8]',['[12/8]','[32/8]','[43/8]']),
+ Q('Skriv [12/5] i blandad form.','2[2/5]',['2[1/5]','1[2/5]','12[1/5]']),
+ Q('Skriv [15/4] i blandad form.','3[3/4]',['3[1/4]','4[1/4]','3[1/2]']),
+ Q('Skriv [11/2] i blandad form.','5[1/2]',['4[1/2]','5[1/11]','6[1/2]']),
+ Q('Skriv [23/5] i blandad form.','4[3/5]',['4[2/5]','3[3/5]','5[3/5]']),
+ Q('Skriv [19/6] i blandad form.','3[1/6]',['3[5/6]','2[1/6]','3[1/3]']),
+ Q('Skriv [8/3] i blandad form.','2[2/3]',['2[1/3]','3[2/3]','1[2/3]']),
+ Q('Skriv [13/4] i blandad form.','3[1/4]',['3[3/4]','4[1/4]','1[3/4]'])
+]},
+{name:'Plus-minus-skogen',topic:'Addition & subtraktion av bråk',sky:['#7fd6c2','#e0fff5'],hill:'#4fa77a',hill2:'#3a8a62',ground:'#6b4a2b',grass:'#3cb85a',col:'#2fb88a',gates:5,
+ hint:'Samma nämnare? Räkna bara med täljarna! Kom ihåg att 1 = [3/3] = [5/5] osv. Växla en hel om du behöver.',
+ qs:[
+ Q('[3/5] + [3/5] = ?','1[1/5]',['[6/10]','1[2/5]','[3/5]']),
+ Q('[2/3] + [2/3] = ?','1[1/3]',['[4/6]','1[2/3]','[2/3]']),
+ Q('[3/5] + [4/5] = ?','1[2/5]',['[7/10]','1[1/5]','1[3/5]']),
+ Q('1 − [1/3] = ?','[2/3]',['[1/3]','[0/3]','1[1/3]']),
+ Q('1[4/5] − [2/5] = ?','1[2/5]',['1[6/5]','[2/5]','1[3/5]']),
+ Q('[5/6] + [2/6] = ?','1[1/6]',['[7/12]','1[2/6]','[3/6]']),
+ Q('[8/9] + [3/9] = ?','1[2/9]',['[11/18]','1[1/9]','1[3/9]']),
+ Q('2[3/4] − 1[2/4] = ?','1[1/4]',['1[1/2]','3[1/4]','1[5/4]']),
+ Q('2[2/4] − 1[3/4] = ?','[3/4]',['1[1/4]','1[3/4]','[1/4]']),
+ Q('[7/10] + [4/10] = ?','1[1/10]',['[11/20]','1[3/10]','[3/10]']),
+ Q('1[3/8] − [6/8] = ?','[5/8]',['1[3/8]','[3/8]','[7/8]']),
+ Q('3[1/6] − 2[2/6] = ?','[5/6]',['1[1/6]','1[5/6]','[1/6]']),
+ Q('[5/9] + [5/9] + [1/9] = ?','1[2/9]',['[11/27]','1[1/9]','1[3/9]']),
+ Q('Vilket tal är x?<br>x + [5/6] = 1[4/6]','[5/6]',['[1/6]','1[1/6]','[4/6]']),
+ Q('Vilket tal är x?<br>x − [4/5] = [4/5]','1[3/5]',['0','[8/10]','1[4/5]']),
+ Q('Vilket tal är x?<br>[3/7] + x = 2[1/7]','1[5/7]',['1[2/7]','2[4/7]','[5/7]'])
+]},
+{name:'Decimalgrottan',topic:'Bråkform & decimalform',sky:['#3b3a6e','#7d6fb8'],hill:'#4d4790',hill2:'#3a3576',ground:'#5a4f7a',grass:'#b48cff',col:'#ffd23f',gates:5,
+ hint:'[1/10] = 0,1 och [1/100] = 0,01. Bra att kunna: [1/2] = 0,5, [1/4] = 0,25, [1/5] = 0,2, [3/4] = 0,75.',
+ qs:[
+ Q('Skriv [1/2] i decimalform.','0,5',['1,2','0,2','0,12']),
+ Q('Skriv [4/10] i decimalform.','0,4',['4,10','0,04','0,410']),
+ Q('Skriv [7/100] i decimalform.','0,07',['0,7','7,100','0,007']),
+ Q('Skriv [4/5] i decimalform.','0,8',['0,45','4,5','0,4']),
+ Q('Skriv 1[1/2] i decimalform.','1,5',['1,12','1,2','0,15']),
+ Q('Skriv [125/1000] i decimalform.','0,125',['1,25','0,0125','12,5']),
+ Q('Skriv 2[3/10] i decimalform.','2,3',['2,03','23,0','2,310']),
+ Q('Skriv 3[1/4] i decimalform.','3,25',['3,14','3,4','3,75']),
+ Q('Skriv 0,3 i bråkform.','[3/10]',['[3/100]','[1/3]','[30/10]']),
+ Q('Skriv 0,07 i bråkform.','[7/100]',['[7/10]','[7/1000]','[1/7]']),
+ Q('Skriv 0,24 i bråkform.','[24/100]',['[24/10]','[2/4]','[24/1000]']),
+ Q('Skriv 0,009 i bråkform.','[9/1000]',['[9/100]','[9/10]','[1/9]']),
+ Q('Svara i decimalform:<br>[7/10] − 0,1 = ?','0,6',['0,69','0,8','6,9']),
+ Q('Svara i decimalform:<br>[23/100] + 0,2 = ?','0,43',['0,25','2,5','0,223']),
+ Q('Svara i decimalform:<br>0,75 + [1/5] = ?','0,95',['0,8','0,76','1,0']),
+ Q('Svara i decimalform:<br>1[1/2] − 0,8 = ?','0,7',['0,3','1,3','0,8']),
+ Q('Svara i decimalform:<br>1,7 − [1/4] = ?','1,45',['1,3','1,5','1,25']),
+ Q('Svara i decimalform:<br>[1/2] + [3/4] = ?','1,25',['0,8','1,5','0,4']),
+ Q('Vilket tal är x?<br>x + [9/10] = 1,6','0,7',['0,6','0,9','1,5'])
+]},
+{name:'Delstaden',topic:'Del av antal',sky:['#ff9ec7','#ffe3f0'],hill:'#f2a6c6',hill2:'#d986aa',ground:'#8c5a6e',grass:'#ff7eb6',col:'#e0457b',gates:5,
+ hint:'Dela med nämnaren, gånga med täljaren. [3/4] av 80: 80 / 4 = 20, och 20 · 3 = 60.',
+ qs:[
+ Q('[1/3] av 60 liter = ?','20 liter',['30 liter','180 liter','3 liter']),
+ Q('[1/2] av 300 kr = ?','150 kr',['100 kr','600 kr','250 kr']),
+ Q('[1/4] av 12 kg = ?','3 kg',['4 kg','48 kg','8 kg']),
+ Q('[1/10] av 250 ml = ?','25 ml',['2,5 ml','10 ml','240 ml']),
+ Q('[2/3] av 30 kor = ?','20 kor',['10 kor','15 kor','45 kor']),
+ Q('[3/4] av 80 g = ?','60 g',['20 g','40 g','75 g']),
+ Q('[2/5] av 15 mil = ?','6 mil',['3 mil','10 mil','5 mil']),
+ Q('[7/10] av 50 km = ?','35 km',['5 km','7 km','43 km']),
+ Q('[3/8] av 400 m = ?','150 m',['50 m','120 m','250 m']),
+ Q('[4/7] av 350 kr = ?','200 kr',['50 kr','150 kr','280 kr']),
+ Q('[5/9] av 180 euro = ?','100 euro',['20 euro','80 euro','90 euro']),
+ Q('[9/10] av 200 träd = ?','180 träd',['20 träd','190 träd','160 träd']),
+ Q('[5/6] av 36 cm = ?','30 cm',['6 cm','25 cm','31 cm']),
+ Q('[7/8] av 160 ton = ?','140 ton',['20 ton','120 ton','150 ton']),
+ Q('Amanda har 400 kr. En biobiljett kostar [3/10] av pengarna. Vad kostar biljetten?','120 kr',['40 kr','100 kr','280 kr']),
+ Q('I en skål ligger 27 plommon. Rikard äter upp [2/9] av dem. Hur många finns kvar?','21',['6','18','25']),
+ Q('En förening har 96 medlemmar. Fem åttondelar är yngre än 15 år. Hur många är 15 år eller äldre?','36',['60','12','40']),
+ Q('Agnes ska ha [5/8] av en vinst på 400 kr. Hur mycket får hon?','250 kr',['50 kr','150 kr','200 kr']),
+ Q('36 kulor: [1/3] är röda och [2/9] är gula. Resten är gröna. Hur många är gröna?','16',['12','8','20']),
+ Q('Av 25 elever åker [2/5] skolbuss. Hur många åker skolbuss?','10',['5','15','20'])
+]},
+{name:'Procentslottet',topic:'Procent',sky:['#a0e7ff','#f0fbff'],hill:'#bcd3e6',hill2:'#9bb6cf',ground:'#7d8798',grass:'#59c1e8',col:'#3a8dde',gates:5,
+ hint:'Procent = hundradelar. 50 % = hälften, 25 % = en fjärdedel, 10 % = dela med 10, 1 % = dela med 100.',
+ qs:[
+ Q('Skriv 25 % i bråkform.','[1/4]',['[1/25]','[2/5]','[25/10]']),
+ Q('Skriv 75 % i decimalform.','0,75',['7,5','0,075','75,0']),
+ Q('Skriv [1/5] i procentform.','20 %',['5 %','15 %','50 %']),
+ Q('Skriv [7/10] i procentform.','70 %',['7 %','17 %','0,7 %']),
+ Q('Skriv 0,04 i procentform.','4 %',['40 %','0,4 %','14 %']),
+ Q('Skriv 5 % i decimalform.','0,05',['0,5','5,0','0,005']),
+ Q('Skriv [3/5] i procentform.','60 %',['35 %','30 %','53 %']),
+ Q('35 % av en figur är färglagd. Hur stor andel är vit?','65 %',['35 %','75 %','55 %']),
+ Q('85 % av eleverna har syskon. Hur många procent har inget syskon?','15 %',['25 %','85 %','5 %']),
+ Q('50 % av 400 kr = ?','200 kr',['50 kr','100 kr','350 kr']),
+ Q('25 % av 16 kg = ?','4 kg',['8 kg','2 kg','25 kg']),
+ Q('10 % av 500 ml = ?','50 ml',['5 ml','10 ml','100 ml']),
+ Q('20 % av 150 kg = ?','30 kg',['20 kg','15 kg','75 kg']),
+ Q('60 % av 30 min = ?','18 min',['6 min','20 min','24 min']),
+ Q('5 % av 400 m = ?','20 m',['5 m','40 m','80 m']),
+ Q('30 % av 120 mil = ?','36 mil',['30 mil','40 mil','90 mil']),
+ Q('7 % av 300 kr = ?','21 kr',['7 kr','30 kr','210 kr']),
+ Q('En tröja kostar 700 kr. Priset sänks med 40 %. Vad blir det nya priset?','420 kr',['280 kr','660 kr','400 kr']),
+ Q('Ett liftkort kostar 350 kr. Priset höjs med 10 %. Vad kostar det nu?','385 kr',['360 kr','35 kr','450 kr']),
+ Q('Felicia betalar 40 % av lönen i skatt. Hur stor andel får hon behålla?','[3/5]',['[2/5]','[4/10]','[1/4]']),
+ Q('Vilket tecken ska stå i rutan?<br>[1/4] ▢ 14 %','>',['<','=']),
+ Q('Vilket tecken ska stå i rutan?<br>75 % ▢ [2/3]','>',['<','=']),
+ Q('Vilket tecken ska stå i rutan?<br>0,15 ▢ [1/5]','<',['>','='])
+]},
+{name:'Slumpmolnen',topic:'Sannolikhet & blandat',sky:['#c9a7ff','#fff0ff'],hill:'#e3d0ff',hill2:'#cbb3f5',ground:'#8a74b8',grass:'#ffd1f0',col:'#a35cff',gates:5,
+ hint:'Sannolikhet = antal gynnsamma utfall / antal möjliga utfall. Förkorta bråket om det går!',
+ qs:[
+ Q('En vanlig tärning kastas. Sannolikheten att det blir ett udda antal prickar?','[1/2]',['[1/3]','[1/6]','[3/5]']),
+ Q('En vanlig tärning kastas. Sannolikheten att det blir en etta eller en tvåa?','[1/3]',['[1/2]','[2/3]','[1/6]']),
+ Q('I ett lotteri finns 75 nitlotter och 25 vinstlotter. Sannolikheten att få en vinstlott?','25 %',['75 %','33 %','20 %']),
+ Q('En tärning har sidorna 1–10. Sannolikheten att det blir 1 eller 2?','[1/5]',['[1/10]','[2/5]','[1/2]']),
+ Q('En tärning har sidorna 1–10. Sannolikheten att det blir 7 eller högre?','[2/5]',['[3/10]','[3/5]','[7/10]']),
+ Q('8 röda och 4 gula plommon. Du tar ett utan att titta. Sannolikheten att det är rött?','[2/3]',['[1/2]','[8/4]','[1/3]']),
+ Q('3 svarta och 2 vita kulor. Sannolikheten att ta en svart, i decimalform?','0,6',['0,3','0,4','0,5']),
+ Q('I klass 6B är det 30 elever. Två femtedelar cyklar. Hur många cyklar?','12',['10','15','18']),
+ Q('Två femtedelar av eleverna cyklar. Hur många procent tar sig till skolan på annat sätt?','60 %',['40 %','25 %','35 %']),
+ Q('[1/3] av 240 kr = ?','80 kr',['60 kr','120 kr','720 kr']),
+ Q('25 % av 160 km = ?','40 km',['25 km','60 km','80 km']),
+ Q('Vilket tecken ska stå i rutan?<br>[3/4] ▢ 70 %','>',['<','=']),
+ Q('Vilket tecken ska stå i rutan?<br>[3/8] ▢ 50 %','<',['>','=']),
+ Q('Vilket tecken ska stå i rutan?<br>[1/50] ▢ 1 %','>',['<','=']),
+ Q('Hur lång tid tar det för minutvisaren att vrida sig [1/4] varv?','15 min',['25 min','4 min','20 min']),
+ Q('[1/4] av eleverna går i åk 4 och 35 % i åk 5. Hur många procent går i åk 6?','40 %',['60 %','35 %','25 %']),
+ Q('En fåtölj kostar 12 000 kr. Priset sänks med 20 %. Vad blir det nya priset?','9 600 kr',['2 400 kr','11 800 kr','10 000 kr']),
+ Q('Jessica får [2/5] av en vinst. Serena och Alice delar lika på resten. Hur stor andel får Serena?','30 %',['40 %','20 %','60 %'])
+]}
+];
+
+/* ================= HJÄLP ================= */
+const $=id=>document.getElementById(id);
+const fr=s=>String(s).replace(/\[(\d+)\/(\d+)\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ================= GENERATORER (nya uppgifter i samma stil) ================= */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const F=(a,b)=>`[${a}/${b}]`;
+const M=(w,a,b)=>a===0?String(w):(w===0?F(a,b):`${w}${F(a,b)}`);
+const mixOf=(num,den)=>M(Math.floor(num/den),num%den,den);
+const D=x=>String(Math.round(x*10000)/10000).replace('.',',');
+function val(s){s=String(s).replace(/\s/g,'');
+  let m=s.match(/^(\d+)?\[(\d+)\/(\d+)\]$/);if(m)return(+(m[1]||0))+(+m[2])/(+m[3]);
+  m=s.match(/^(-?\d+(?:,\d+)?)(%)?/);if(m){const v=parseFloat(m[1].replace(',','.'));return m[2]?v/100:v}return null}
+function mk(t,a,cands,bar){
+  const key=v=>Math.round(v*1e6),va=val(a),seen=new Set([a]),vs=new Set(va===null?[]:[key(va)]),w=[];
+  for(const c of cands){const s=String(c);if(seen.has(s)||/\[\d+\/0\]|NaN|Infinity/.test(s))continue;const v=val(s);
+    if(v!==null&&(v<0||vs.has(key(v))))continue;seen.add(s);if(v!==null)vs.add(key(v));w.push(s);if(w.length===3)break}
+  return w.length===3?{t,a,w,bar}:null}
+function cmp(expr,x,y){const a=Math.abs(x-y)<1e-9?'=':x<y?'<':'>';return{t:'Vilket tecken ska stå i rutan?<br>'+expr,a,w:CMP.filter(c=>c!==a)}}
+const DELAR={2:'halvor',3:'tredjedelar',4:'fjärdedelar',5:'femtedelar',6:'sjättedelar',7:'sjundedelar',8:'åttondelar',9:'niondelar',10:'tiondelar'};
+const KNOWN=[[F(1,2),.5],[F(1,4),.25],[F(3,4),.75],[F(1,5),.2],[F(2,5),.4],[F(3,5),.6],[F(4,5),.8]];
+const PCT=[[1,F(1,100),.01],[5,F(1,20),.05],[10,F(1,10),.1],[20,F(1,5),.2],[25,F(1,4),.25],[30,F(3,10),.3],[40,F(2,5),.4],[50,F(1,2),.5],[60,F(3,5),.6],[70,F(7,10),.7],[75,F(3,4),.75],[80,F(4,5),.8],[90,F(9,10),.9]];
+const NAMN=['Ella','Omar','Liam','Saga','Noah','Alva','Elias','Maja','Ali','Wilma'];
+const GEN=[
+ [ // 0 bråkform
+  ()=>{const n=R(2,10),k=R(1,n-1),white=Math.random()<.6,a=white?n-k:k;
+    return mk(`Hur stor andel är ${white?'vit':'färgad'}?`,F(a,n),[F(n-a,n),F(n,a),F(a,n+1),F(a+1,n),F(a,n-1)],[n,k])},
+  ()=>{const n=R(2,10),k=R(1,n-1),white=Math.random()<.6,a=white?n-k:k;
+    return mk(`Hur stor andel är ${white?'vit':'färgad'}?`,F(a,n),[F(n-a,n),F(n,a),F(a,n+1),F(a+1,n),F(a,n-1)],[n,k])},
+  ()=>{const n=R(2,8),w=R(1,4),a=R(1,n-1);
+    return Math.random()<.5?mk(`Skriv ${M(w,a,n)} i bråkform.`,F(w*n+a,n),[F(w+a,n),F(w*n,n),F(w*n+a+1,n),F(w*n+a-1,n),F(w*a+n,n)]):mk(`Skriv ${F(w*n+a,n)} i blandad form.`,M(w,a,n),[M(w,n-a,n),M(w+1,a,n),M(w>1?w-1:w+2,a,n),M(w,a,n+1)])},
+  ()=>{const n=pick([4,6,8,9,10,12]),d=pick([2,3,4,5].filter(x=>n%x===0)),a=R(1,d-1);
+    return mk(`En figur har ${n} lika delar. Du ska skugga ${F(a,d)} av den. Hur många delar skuggar du?`,String(n/d*a),[a,d,n-n/d*a,n/d*a+1,n/d])}
+ ],
+ [ // 1 jämföra/förlänga/förkorta
+  ()=>{let a=R(2,12),b=R(2,12);if(a===b)b=a+1;return cmp(`${F(1,a)} ▢ ${F(1,b)}`,1/a,1/b)},
+  ()=>{const b=R(2,10),d=R(2,10),a=R(1,b-1),c=R(1,d-1);return cmp(`${F(a,b)} ▢ ${F(c,d)}`,a/b,c/d)},
+  ()=>{const b=R(2,6),a=R(1,b-1),k=R(2,4);return cmp(`${F(a,b)} ▢ ${F(a*k,b*k)}`,1,1)},
+  ()=>{const b=R(2,6),a=R(1,b-1),k=R(2,5);return mk(`Förläng ${F(a,b)} med ${k}.`,F(a*k,b*k),[F(a+k,b+k),F(a*k,b),F(a,b*k),F(a*k,b+k),F(a+k,b*k)])},
+  ()=>{let b,a;do{b=R(3,9);a=R(1,b-1)}while(gcd(a,b)>1);const k=R(2,5);
+    return mk(`Skriv ${F(a*k,b*k)} i enklaste form.`,F(a,b),[F(a+1,b),F(a,b+1),F(b,a),F(a*k,b),F(a,b*k)])},
+  ()=>{let b,a;do{b=R(3,9);a=R(1,b-1)}while(gcd(a,b)>1);const k=R(2,4),n=b*k*R(1,2);
+    return mk(`Förläng ${F(a,b)} så att nämnaren blir ${n}.`,F(a*n/b,n),[F(a,n),F(a+n-b,n),F(a*n/b+1,n),F(a*(n/b+1),n)])},
+  ()=>{const [b,d]=pick([[2,3],[3,4],[4,6],[2,5],[3,5],[4,8],[6,8],[6,9],[4,10],[3,9],[5,10],[2,7],[6,4],[8,12]]);
+    const l=b*d/gcd(b,d);return mk(`Minsta gemensamma nämnare för ${F(1,b)} och ${F(1,d)}?`,String(l),[b*d,l*2,Math.max(b,d)+1,b+d,l+Math.min(b,d)])}
+ ],
+ [ // 2 blandad form
+  ()=>{const n=R(2,9),w=R(1,5),a=R(1,n-1),num=w*n+a;
+    return mk(`Skriv ${M(w,a,n)} i bråkform.`,F(num,n),[F(w+a,n),F(w*a+n,n),F(num+1,n),F(num-n,n),F(w*n,n+a)])},
+  ()=>{const n=R(2,9),w=R(1,5),a=R(1,n-1),num=w*n+a;
+    return mk(`Skriv ${F(num,n)} i blandad form.`,M(w,a,n),[M(w,n-a,n),M(w+1,a,n),M(w>1?w-1:w+2,a,n),M(w,a,n+1),w<n?M(a,w,n):M(w+2,a,n)])},
+  ()=>{const n=R(2,6),w=R(1,3),a=R(1,n-1);
+    return mk(`En bild visar ${w} ${w>1?'hela':'hel'} och ${F(a,n)} till. Hur skrivs det i bråkform?`,F(w*n+a,n),[F(w+a,n),F(a,n),F(w*n+a+1,n),F(w*n,n)])}
+ ],
+ [ // 3 addition/subtraktion
+  ()=>{const n=R(3,10),a=R(1,n-1),b=R(1,n-1),s=a+b;
+    return mk(`${F(a,n)} + ${F(b,n)} = ?`,mixOf(s,n),[F(s,2*n),mixOf(s+1,n),mixOf(Math.max(1,s-1),n),M(1,Math.abs(a-b)||1,n),F(a*b,n)])},
+  ()=>{const n=R(3,9),x=R(n+1,4*n),y=R(1,x-1);
+    return mk(`${mixOf(x,n)} − ${mixOf(y,n)} = ?`,mixOf(x-y,n),[mixOf(x+y,n),mixOf(x-y+1,n),mixOf(Math.abs(x-y-1)||n+1,n),mixOf(x-y+n,n),mixOf(Math.abs(x-y-n)||2*n+1,n)])},
+  ()=>{const n=R(3,9),a=R(1,n-1);return mk(`1 − ${F(a,n)} = ?`,F(n-a,n),[F(a,n),F(n-a,1+n),F(n+a,n),F(n-a-1||n+1,n)])},
+  ()=>{const n=R(3,9),a=R(1,n-1),x=R(1,2*n);
+    return mk(`Vilket tal är x?<br>x + ${F(a,n)} = ${mixOf(x+a,n)}`,mixOf(x,n),[mixOf(x+2*a,n),mixOf(x+a,n),mixOf(x+1,n),mixOf(Math.max(1,x-1),n)])},
+  ()=>{const n=R(3,9),a=R(1,n-1),x=R(1,2*n);
+    return mk(`Vilket tal är x?<br>x − ${F(a,n)} = ${mixOf(x,n)}`,mixOf(x+a,n),[mixOf(Math.abs(x-a)||n,n),mixOf(x,n),mixOf(x+a+1,n),mixOf(x+2*a,n)])}
+ ],
+ [ // 4 decimalform
+  ()=>{const a=R(1,9);return mk(`Skriv ${F(a,10)} i decimalform.`,D(a/10),[D(a/100),D(a),D(a/1000),D(a/10+1),`${a},10`])},
+  ()=>{const a=R(1,99);return mk(`Skriv ${F(a,100)} i decimalform.`,D(a/100),[D(a/10),D(a/1000),D(a),D(a/100+.1)])},
+  ()=>{const [f,v]=pick(KNOWN),w=R(0,3);return mk(`Skriv ${w?w+f:f} i decimalform.`,D(w+v),[D(w+v+.1),D(w+1-v),D(w+v/10),D(w+.12),D(v*2+w)])},
+  ()=>{const k=pick([10,100,1000]);let a=R(1,k-1);if(a%10===0&&k>10)a+=1;
+    return mk(`Skriv ${D(a/k)} i bråkform.`,F(a,k),[F(a,k*10),F(a,k>10?k/10:100),F(1,a),F(a*10,k)])},
+  ()=>{const [f,v]=pick(KNOWN),d=R(1,19)/10,plus=Math.random()<.5||d>v,r=plus?v+d:v-d;
+    return mk(`Svara i decimalform:<br>${f} ${plus?'+':'−'} ${D(d)} = ?`,D(r),[D(plus?Math.abs(v-d):v+d),D(r+.1),D(r-.1),D(r+1),D(r+.01)])}
+ ],
+ [ // 5 del av antal
+  ()=>{let d,a;do{d=R(2,10);a=R(1,d-1)}while(gcd(a,d)>1);const m=R(2,15),N=d*m,u=pick(['kr','kg','m','liter','km','g','ml']);
+    return mk(`${F(a,d)} av ${N} ${u} = ?`,`${a*m} ${u}`,[m,N-a*m,(a+1)*m,(a-1)*m||N,N*a,a*m+d].map(x=>`${x} ${u}`))},
+  ()=>{let d,a;do{d=pick([3,4,5,6,8,10]);a=R(1,d-1)}while(gcd(a,d)>1);const m=R(2,12),N=d*m,nm=pick(NAMN);
+    return mk(`${nm} har ${N} kr och köper något för ${F(a,d)} av pengarna. Hur mycket finns kvar?`,`${N-a*m} kr`,[a*m,m,N-m,(d-a)*m+m].map(x=>x+' kr'))},
+  ()=>{let d,a;do{d=pick([3,4,5,6,8,9,10]);a=R(1,d-1)}while(gcd(a,d)>1);const m=R(2,10),N=d*m,s=pick(['kulor','äpplen','bilar','ballonger','pennor']);
+    return mk(`Det finns ${N} ${s}. ${F(a,d)} av dem är röda. Hur många är inte röda?`,String(N-a*m),[a*m,m,N-m,N-a])}
+ ],
+ [ // 6 procent
+  ()=>{const [p,f]=pick(PCT),o=PCT.filter(x=>x[0]!==p);return mk(`Skriv ${p} % i bråkform.`,f,[F(1,p),F(p,10),pick(o)[1],pick(o)[1],pick(o)[1]])},
+  ()=>{const [p,f]=pick(PCT);return mk(`Skriv ${f} i procentform.`,`${p} %`,[100-p,p/10,p*2,p+5,p/2].map(x=>D(x)+' %'))},
+  ()=>{const [p,,v]=pick(PCT);return mk(`Skriv ${p} % i decimalform.`,D(v),[D(v*10),D(v/10),D(p),D(1-v)])},
+  ()=>{const [p,,v]=pick(PCT);return mk(`Skriv ${D(v)} i procentform.`,`${p} %`,[v*10,v,p*10,100-p].map(x=>D(x)+' %'))},
+  ()=>{const [p]=pick(PCT),N=pick([20,40,50,60,80,100,120,150,200,250,300,400,500,600,800,1000].filter(n=>n*p%100===0)),u=pick(['kr','kg','m','ml','km','st']),a=N*p/100;
+    return mk(`${p} % av ${N} ${u} = ?`,`${D(a)} ${u}`,[a*2,a/2,N-a,a+10,p].map(x=>D(x)+' '+u))},
+  ()=>{const p=pick([10,20,25,30,40,50]),N=pick([100,200,300,400,500,600,800,1000,1200]),down=Math.random()<.6,ch=N*p/100,th=pick(['En jacka','Ett par skor','En cykel','Ett spel','En lampa','En ryggsäck']);
+    return mk(`${th} kostar ${N} kr. Priset ${down?'sänks':'höjs'} med ${p} %. Vad blir det nya priset?`,`${down?N-ch:N+ch} kr`,[down?N+ch:N-ch,ch,N-p,N+p].map(x=>x+' kr'))},
+  ()=>{const p=R(1,19)*5;return mk(`${p} % av eleverna går till skolan. Hur många procent tar sig dit på annat sätt?`,`${100-p} %`,[p,100-p+10,100-p-5,50].map(x=>x+' %'))},
+  ()=>{const [p,f]=pick(PCT),q=pick([p,p+R(1,15),Math.max(1,p-R(1,15))]);return cmp(`${f} ▢ ${q} %`,p,q)}
+ ],
+ [ // 7 sannolikhet
+  ()=>{const r=R(1,9),g=R(1,9),[c1,c1s]=pick([['röda','röd'],['gröna','grön'],['svarta','svart']]),c2=pick(['gula','vita']),t=r+g,k=gcd(r,t),k2=gcd(g,t);
+    return mk(`I en påse ligger ${r} ${c1} och ${g} ${c2} kulor. Du tar en utan att titta. Hur stor är sannolikheten att den är ${c1s}?`,F(r/k,t/k),[F(g/k2,t/k2),F(r,g),F(1,t),F(r+1,t+1),F(r,t+1)])},
+  ()=>{const s=pick([6,8,10,12]),k=R(3,s),evs=[['ett jämnt tal',n=>n%2===0],['ett udda tal',n=>n%2===1],['en etta eller en tvåa',n=>n<=2],[`${k} eller högre`,n=>n>=k],[`mindre än ${k}`,n=>n<k]],[desc,fn]=pick(evs);
+    let c=0;for(let n=1;n<=s;n++)if(fn(n))c++;if(c===0||c===s)return null;const g=gcd(c,s);
+    return mk(`En tärning har sidorna 1–${s}. Hur stor är sannolikheten att det blir ${desc}?`,F(c/g,s/g),[F(1,s),F((s-c)/gcd(s-c,s),s/gcd(s-c,s)),F(c,s-c),F(c+1,s),F(1,c)])},
+  ()=>{const t=pick([20,25,50,100,200]);let v;do{v=R(1,t-1)}while(v*100%t);const p=v*100/t;
+    return mk(`Ett lotteri har ${v} vinstlotter och ${t-v} nitlotter. Hur stor är sannolikheten att vinna? Svara i procent.`,`${p} %`,[100-p,v,p/2,Math.min(99,p+10)].map(x=>D(x)+' %'))}
+ ]
+];
+GEN[7]=GEN[7].concat(GEN[7],GEN[5],GEN[6]); // blandat i sista världen
+function genQ(wi){for(let i=0;i<40;i++){const q=pick(GEN[wi])();if(q)return q}return null}
+function makePool(wi,n){
+  const book=shuffle(WORLDS[wi].qs.slice()),out=[],seen=new Set();let bi=0,guard=0;
+  const key=q=>q.t+'|'+q.a+'|'+(q.bar||'');
+  while(out.length<n&&guard++<500){
+    let q=null;
+    if(bi<book.length&&out.length%2===0)q=book[bi++];
+    else{for(let t=0;t<20&&!q;t++){const g=genQ(wi);if(g&&!seen.has(key(g)))q=g}if(!q&&bi<book.length)q=book[bi++]}
+    if(!q||seen.has(key(q)))continue;seen.add(key(q));out.push(q)}
+  return shuffle(out)}
+
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* ===== LÄRARKOD – ändra här om du vill byta kod ===== */
+const TEACHER_CODE='4321';
+function teacherCode(){return TEACHER_CODE}
+/* En värld är öppen om eleven klarat världen innan (cleared) ELLER om läraren låst upp den med koden (unlocked) */
+function isOpen(i){return i===0||!!save.done[i-1]||!!save.teach[i]}
+let save={v:4,done:[],teach:[],stars:[]};
+try{const s=JSON.parse(localStorage.getItem('brakhoppet')||'null');if(s&&s.v===4)save=s}catch(e){}
+function persist(){try{localStorage.setItem('brakhoppet',JSON.stringify(save))}catch(e){}}
+
+/* ================= LJUD ================= */
+let AC=null,muted=false;
+function beep(f,d,type='square',vol=.06,slide=0){
+  if(muted)return;try{
+  if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+  if(slide)o.frequency.linearRampToValueAtTime(f+slide,AC.currentTime+d);
+  g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}
+}
+const SND={
+ jump:()=>beep(380,.15,'square',.05,300),
+ coin:()=>{beep(988,.07,'square',.05);setTimeout(()=>beep(1319,.15,'square',.05),70)},
+ stomp:()=>beep(200,.15,'triangle',.12,-120),
+ hurt:()=>beep(220,.35,'sawtooth',.06,-150),
+ right:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'square',.05),i*80))},
+ wrong:()=>beep(160,.3,'sawtooth',.06,-40),
+ gate:()=>beep(300,.5,'triangle',.08,500),
+ win:()=>{[523,659,784,1047,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,'square',.05),i*120))}
+};
+
+/* ================= MOTOR ================= */
+const MAXH=5,QPG=5,TRIES=2;
+function fillQs(wi,a){while(a.length<QPG){const q=genQ(wi);if(q)a.push(q)}return a}
+const T=40,ROWS=15,VH=ROWS*T,GROUND=12;
+const cv=$('c'),ctx=cv.getContext('2d');
+let scale=1,VW=800,dpr=1;
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;scale=cv.height/VH;VW=cv.width/scale;
+  $('rot').classList.toggle('hidden',!(st==='play'&&innerHeight>innerWidth))}
+addEventListener('resize',resize);
+
+let st='menu',L=null,p=null,camX=0,frame=0,particles=[],curGate=null;
+const keys={left:false,right:false,jump:false};let jumpBuf=0;
+
+const SOLID=v=>v>=1&&v<=5;
+function tile(tx,ty){if(tx<0||tx>=L.W)return 1;if(ty<0||ty>=ROWS)return 0;return L.t[ty*L.W+tx]}
+function setT(tx,ty,v){if(tx>=0&&tx<L.W&&ty>=0&&ty<ROWS)L.t[ty*L.W+tx]=v}
+
+function buildLevel(wi){
+  const w=WORLDS[wi],rng=mulberry((Math.random()*1e9)|0);
+  const nG=w.gates,SP=22,W=24+nG*SP+16;
+  const top=new Array(W).fill(GROUND);
+  const gx=[];for(let i=0;i<nG;i++)gx.push(18+i*SP);
+  const nearGate=(x,d)=>gx.some(g=>Math.abs(g-x)<=d);
+  let x=12;
+  while(x<W-16){
+    const r=rng();
+    if(r<.25&&!nearGate(x,6)&&!nearGate(x+3,6)){const len=2+(rng()<.45?1:0);for(let i=0;i<len;i++)top[x+i]=ROWS;x+=len+3}
+    else if(r<.5&&!nearGate(x,5)&&!nearGate(x+7,5)){const h=GROUND-1-(rng()<.5?1:0),len=3+Math.floor(rng()*4);for(let i=0;i<len;i++)top[x+i]=h;x+=len+2}
+    else x+=3+Math.floor(rng()*4);
+  }
+  for(const g of gx)for(let c=g-4;c<=g+4;c++)top[c]=GROUND;
+  const t=new Uint8Array(W*ROWS);
+  for(let c=0;c<W;c++)for(let r=top[c];r<ROWS;r++)t[r*W+c]=1;
+  const lvl={wi,W,t,top,gates:[],coins:[],enemies:[],flagX:W-6,cp:2,hearts:MAXH,coinsN:0,score:0,first:0,asked:0,helps:0};
+  L=lvl;
+  const pool=makePool(wi,nG*QPG);
+  gx.forEach((g,i)=>{for(let r=0;r<GROUND;r++)t[r*W+g]=3;lvl.gates.push({x:g,open:false,anim:0,qs:fillQs(wi,pool.slice(i*QPG,i*QPG+QPG)),n:i+1})});
+  // plattformar
+  let tries=0,placed=0;const want=Math.floor(W/16);
+  while(placed<want&&tries++<300){
+    const len=3+Math.floor(rng()*3),c=10+Math.floor(rng()*(W-30));
+    if(nearGate(c,3)||nearGate(c+len,3))continue;
+    let mt=ROWS;for(let i=0;i<len;i++)mt=Math.min(mt,top[c+i]);
+    if(mt>GROUND)mt=GROUND;const row=mt-3;
+    let free=true;for(let i=-1;i<=len;i++)for(let r=row-2;r<=row+1;r++)if(t[r*W+c+i])free=false;
+    if(!free)continue;
+    const q=Math.floor(rng()*len);
+    for(let i=0;i<len;i++)t[row*W+c+i]=(i===q&&rng()<.8)?4:2;
+    for(let i=0;i<len;i++)if(i!==q)lvl.coins.push({x:(c+i)*T+T/2,y:(row-1)*T+T/2,got:false});
+    placed++;
+  }
+  // mynt över gropar och marken
+  for(let c=8;c<W-8;c++){
+    if(top[c]===ROWS)lvl.coins.push({x:c*T+T/2,y:(GROUND-3)*T+T/2,got:false});
+    else if(rng()<.07&&!nearGate(c,1))for(let i=0;i<3;i++)if(top[c+i]===top[c])lvl.coins.push({x:(c+i)*T+T/2,y:(top[c]-1)*T+T/2,got:false});
+  }
+  lvl.coins=lvl.coins.filter(c=>!t[Math.floor(c.y/T)*W+Math.floor(c.x/T)]);
+  // fiender
+  const nE=3+wi;let ec=0;tries=0;
+  while(ec<nE&&tries++<400){
+    const c=14+Math.floor(rng()*(W-26));
+    if(nearGate(c,5))continue;
+    if(!(top[c]===top[c-1]&&top[c]===top[c+1]&&top[c]<ROWS))continue;
+    if(lvl.enemies.some(e=>Math.abs(e.x/T-c)<6))continue;
+    lvl.enemies.push({x:c*T+4,y:top[c]*T-30,w:32,h:30,vx:(rng()<.5?-1:1)*(1+wi*.08),dead:0});ec++;
+  }
+  for(let c=W-14;c<W;c++){for(let r=0;r<ROWS;r++)t[r*W+c]=r>=GROUND?1:0;top[c]=GROUND}
+  return lvl;
+}
+
+function spawnPlayer(){
+  const c=L.cp;let r=0;while(r<ROWS&&!SOLID(tile(c,r)))r++;
+  p={x:c*T+5,y:r*T-30,w:30,h:30,vx:0,vy:0,onGround:false,coyote:0,face:1,inv:0,squash:0,blink:0};
+}
+
+function startLevel(wi){
+  buildLevel(wi);spawnPlayer();particles=[];camX=0;
+  const w=WORLDS[wi];
+  showMsg(`<div style="font-size:54px">😊</div><h2>Värld ${wi+1}: ${w.name}</h2>
+  <p style="margin:6px 0 4px;font-size:18px"><b>${w.topic}</b></p>
+  <p style="margin:6px 0 14px">Öppna <b>${w.gates} frågeportar</b> och nå flaggan!<br>Vid varje port väntar <b>${QPG} uppgifter</b> – du har <b>${TRIES} försök</b> på varje.</p>
+  <div class="how" style="text-align:left">💡 ${fr(w.hint)}</div>
+  <div style="margin-top:14px"><button class="btn" id="goBtn">Kör! ▶</button></div>`);
+  $('goBtn').onclick=()=>{hideMsg();st='play';hud(true);resize()};
+  st='intro';
+}
+
+function hud(show){$('hud').classList.toggle('hidden',!show);
+  $('touch').classList.toggle('hidden',!(show&&matchMedia('(pointer:coarse)').matches));
+  if(!show||!L)return;const w=WORLDS[L.wi];
+  $('hWorld').textContent=`${L.wi+1}. ${w.name}`;
+  $('hHearts').textContent='❤️'.repeat(Math.max(0,L.hearts))+'🤍'.repeat(Math.max(0,MAXH-L.hearts));
+  $('hCoins').textContent='🪙 '+L.coinsN;
+  $('hGates').textContent='🚪 '+L.gates.filter(g=>g.open).length+'/'+L.gates.length;
+  $('hScore').textContent='⭐ '+L.score;
+}
+
+function moveX(o,dx){
+  o.x+=dx;const y0=Math.floor(o.y/T),y1=Math.floor((o.y+o.h-.01)/T);
+  if(dx>0){const tx=Math.floor((o.x+o.w)/T);for(let ty=y0;ty<=y1;ty++){const v=tile(tx,ty);if(SOLID(v)){o.x=tx*T-o.w-.01;return{tx,ty,v}}}}
+  else if(dx<0){const tx=Math.floor(o.x/T);for(let ty=y0;ty<=y1;ty++){const v=tile(tx,ty);if(SOLID(v)){o.x=(tx+1)*T+.01;return{tx,ty,v}}}}
+  return null;
+}
+function moveY(o,dy){
+  o.y+=dy;const x0=Math.floor(o.x/T),x1=Math.floor((o.x+o.w-.01)/T);
+  if(dy>0){const ty=Math.floor((o.y+o.h)/T);for(let tx=x0;tx<=x1;tx++)if(SOLID(tile(tx,ty))){o.y=ty*T-o.h;return{land:true}}}
+  else if(dy<0){const ty=Math.floor(o.y/T);const cx=Math.floor((o.x+o.w/2)/T);
+    const order=[cx,x0,x1];for(const tx of order){const v=tile(tx,ty);if(SOLID(v)){o.y=(ty+1)*T;return{bump:true,tx,ty,v}}}}
+  return null;
+}
+
+function puff(x,y,col,n=10,sp=4){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*sp*2,vy:(Math.random()-.8)*sp*1.5,life:30+Math.random()*20,col,s:3+Math.random()*4})}
+function popText(x,y,txt,col='#fff'){particles.push({x,y,vx:0,vy:-1.2,life:45,txt,col})}
+
+function hurt(fell){
+  if(p.inv>0&&!fell)return;
+  L.hearts--;SND.hurt();hud(true);
+  if(L.hearts<=0){gameOver();return}
+  if(fell){spawnPlayer();p.inv=90}
+  else{p.inv=100;p.vy=-9;p.vx=-p.face*5}
+}
+
+function update(){
+  frame++;
+  if(st!=='play'){stepParticles();return}
+  // spelare
+  const acc=p.onGround?.65:.42;
+  if(keys.left){p.vx-=acc;p.face=-1}
+  if(keys.right){p.vx+=acc;p.face=1}
+  if(!keys.left&&!keys.right)p.vx*=p.onGround?.75:.96;
+  p.vx=Math.max(-4.9,Math.min(4.9,p.vx));if(Math.abs(p.vx)<.05)p.vx=0;
+  p.coyote=p.onGround?7:p.coyote-1;
+  if(jumpBuf>0)jumpBuf--;
+  if(jumpBuf>0&&p.coyote>0){p.vy=-15.6;p.coyote=0;jumpBuf=0;p.onGround=false;SND.jump();p.squash=-6}
+  if(!keys.jump&&p.vy<-6)p.vy=-6;
+  p.vy=Math.min(p.vy+.85,15);
+  const hx=moveX(p,p.vx);
+  if(hx){p.vx=0;if(hx.v===3)openGate(hx.tx)}
+  const was=p.onGround;p.onGround=false;
+  const hy=moveY(p,p.vy);
+  if(hy&&hy.land){if(!was&&p.vy>8)p.squash=6;p.onGround=true;p.vy=0}
+  if(hy&&hy.bump){p.vy=1;if(hy.v===4){setT(hy.tx,hy.ty,5);L.coinsN++;L.score+=10;SND.coin();
+    particles.push({x:hy.tx*T+T/2,y:hy.ty*T-10,vx:0,vy:-7,life:28,coin:true});popText(hy.tx*T+T/2,hy.ty*T-30,'+10','#ffd23f');hud(true)}}
+  if(p.x<0)p.x=0;
+  if(p.inv>0)p.inv--;
+  if(p.squash>0)p.squash-=.5;else if(p.squash<0)p.squash+=.5;
+  if(p.y>VH+60){hurt(true);if(st!=='play')return}
+  // mynt
+  for(const c of L.coins){if(c.got)continue;const dx=c.x-(p.x+p.w/2),dy=c.y-(p.y+p.h/2);
+    if(dx*dx+dy*dy<26*26){c.got=true;L.coinsN++;L.score+=10;SND.coin();puff(c.x,c.y,'#ffd23f',6,2);hud(true)}}
+  // fiender
+  for(const e of L.enemies){
+    if(e.dead){e.dead++;continue}
+    if(Math.abs(e.x-p.x)>VW+200)continue;
+    e.x+=e.vx;const front=e.vx>0?e.x+e.w:e.x,ftx=Math.floor(front/T),mid=Math.floor((e.y+e.h/2)/T),below=Math.floor((e.y+e.h+2)/T);
+    if(SOLID(tile(ftx,mid))||!SOLID(tile(ftx,below))){e.vx*=-1;e.x+=e.vx*2}
+    if(p.x<e.x+e.w&&p.x+p.w>e.x&&p.y<e.y+e.h&&p.y+p.h>e.y){
+      if(p.vy>0&&p.y+p.h-e.y<18){e.dead=1;p.vy=-10;L.score+=20;SND.stomp();puff(e.x+e.w/2,e.y+e.h/2,WORLDS[L.wi].col,12,3);popText(e.x+e.w/2,e.y-10,'+20');hud(true)}
+      else hurt(false);
+    }
+  }
+  L.enemies=L.enemies.filter(e=>e.dead<30);
+  for(const g of L.gates)if(g.open&&g.anim>0)g.anim-=.03;
+  if(p.x+p.w>L.flagX*T+10&&st==='play')win();
+  stepParticles();
+  // kamera
+  const target=Math.max(0,Math.min(L.W*T-VW,p.x+p.w/2-VW*.4));
+  camX+=(target-camX)*.15;
+}
+function stepParticles(){for(const q of particles){q.x+=q.vx;q.y+=q.vy;if(!q.txt)q.vy+=q.coin?.5:.25;q.life--}particles=particles.filter(q=>q.life>0)}
+
+/* ================= FRÅGEPORTAR ================= */
+let quiz=null;
+function openGate(tx){
+  const g=L.gates.find(g=>g.x===tx&&!g.open);if(!g||st!=='play')return;
+  st='question';curGate=g;keys.left=keys.right=keys.jump=false;p.vx=0;
+  quiz={g,i:0,tries:0,res:[],lock:false,helped:false};
+  $('qm').classList.remove('hidden');showQ();
+}
+function dots(){return quiz.g.qs.map((_,i)=>{const r=quiz.res[i];return `<i class="dot ${r||''} ${i===quiz.i&&!r?'cur':''}"></i>`}).join('')}
+function showQ(){
+  const g=quiz.g,q=g.qs[quiz.i],w=WORLDS[L.wi];
+  quiz.tries=0;quiz.lock=false;
+  $('qtag').innerHTML=`🚪 Port ${g.n}/${L.gates.length} · ${w.topic}`;
+  $('qnum').innerHTML=`Uppgift ${quiz.i+1}/${QPG}`;
+  $('qdots').innerHTML=dots();
+  $('qtries').innerHTML=`Försök kvar: ${'●'.repeat(TRIES)}`;
+  $('qbar').innerHTML=q.bar?`<div class="bar">${Array.from({length:q.bar[0]},(_,i)=>`<div class="${i<q.bar[1]?'on':''}"></div>`).join('')}</div>`:'';
+  $('qtext').innerHTML=fr(q.t);
+  const isCmp=CMP.includes(q.a),opts=isCmp?CMP.slice():shuffle([q.a,...q.w]);
+  $('qopts').style.gridTemplateColumns=opts.length===3?'1fr 1fr 1fr':'1fr 1fr';
+  $('qopts').innerHTML=opts.map((o,i)=>`<button class="opt" data-v="${o}"><span class="k">${i+1}</span>${fr(o)}</button>`).join('');
+  [...$('qopts').children].forEach(b=>b.onclick=()=>answer(b));
+  $('qfb').innerHTML='';$('qfb').className='';
+}
+function answer(b){
+  if(st!=='question'||!quiz||quiz.lock||b.disabled)return;
+  const q=quiz.g.qs[quiz.i];
+  if(b.dataset.v===q.a){
+    quiz.lock=true;b.classList.add('right');SND.right();
+    [...$('qopts').children].forEach(x=>x.disabled=true);
+    const helped=quiz.helped,first=quiz.tries===0&&!helped,pts=helped?5:first?20:10;
+    quiz.res[quiz.i]=helped?'help':first?'ok':'ok2';L.asked++;if(first)L.first++;L.score+=pts;hud(true);
+    $('qdots').innerHTML=dots();$('qtries').innerHTML='';
+    $('qfb').innerHTML=(helped?['Rätt! Bra att du frågade om hjälp 🙌','Nu sitter det! 🧠']:first?['Rätt! 🎉','Snyggt! 🌟','Klockrent! ✅','Grymt! 💪']:['Rätt på andra försöket! 👍','Bra kämpat! 💪'])[Math.floor(Math.random()*2)]+` +${pts}`;
+    $('qfb').className='';
+    setTimeout(nextQ,850);
+  }else{
+    quiz.tries++;b.classList.add('wrong');b.disabled=true;SND.wrong();
+    $('qcard').classList.remove('shake');void $('qcard').offsetWidth;$('qcard').classList.add('shake');
+    const left=TRIES-quiz.tries;
+    if(left>0){
+      $('qtries').innerHTML=`Försök kvar: ${'●'.repeat(left)}${'○'.repeat(TRIES-left)}`;
+      $('qfb').innerHTML=`Inte riktigt – du har ett försök till!<br>💡 ${fr(WORLDS[L.wi].hint)}`;$('qfb').className='tip';
+    }else{
+      quiz.lock=true;quiz.helped=true;L.helps++;
+      [...$('qopts').children].forEach(x=>x.disabled=true);
+      $('qtries').innerHTML='';$('qfb').innerHTML='';$('qfb').className='';
+      setTimeout(showSticker,450);
+    }
+  }
+}
+function showSticker(){
+  $('sticker').classList.remove('hidden');$('tcode').value='';$('tmsg').textContent='';
+  setTimeout(()=>$('tcode').focus(),50);
+}
+function tryUnlock(){
+  const v=$('tcode').value.trim();
+  if(v&&v===teacherCode()){
+    $('sticker').classList.add('hidden');SND.right();
+    quiz.tries=0;quiz.lock=false;
+    const btns=shuffle([...$('qopts').children]);btns.forEach(x=>{x.disabled=false;x.classList.remove('wrong');$('qopts').appendChild(x)});
+    [...$('qopts').children].forEach((x,i)=>x.querySelector('.k').textContent=i+1);
+    if(CMP.includes(quiz.g.qs[quiz.i].a)){const o=[...$('qopts').children].sort((a,b)=>CMP.indexOf(a.dataset.v)-CMP.indexOf(b.dataset.v));o.forEach((x,i)=>{$('qopts').appendChild(x);x.querySelector('.k').textContent=i+1})}
+    $('qtries').innerHTML=`Försök kvar: ${'●'.repeat(TRIES)}`;
+    $('qfb').innerHTML='Upplåst av läraren 🔓 Nu får du försöka igen!';$('qfb').className='tip';
+  }else{
+    SND.wrong();$('tmsg').textContent='Fel kod – det är läraren som låser upp 🙂';
+    const st=$('stickerCard');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');$('tcode').value='';
+  }
+}
+$('tok').onclick=tryUnlock;
+$('tcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tryUnlock()}e.stopPropagation()});
+function nextQ(){
+  if(!quiz)return;
+  quiz.i++;quiz.helped=false;
+  if(quiz.i<QPG){showQ();return}
+  const g=quiz.g,ok=quiz.res.filter(r=>r==='ok').length;
+  $('qbar').innerHTML='';$('qopts').innerHTML='';$('qtries').innerHTML='';
+  $('qdots').innerHTML=dots();
+  $('qtext').innerHTML=`<div style="font-size:50px">🔓</div>Porten öppnas!<br><span style="font-size:.8em">${ok} av ${QPG} rätt direkt</span>`;
+  $('qfb').innerHTML='';$('qfb').className='';
+  SND.gate();
+  setTimeout(()=>{
+    $('qm').classList.add('hidden');quiz=null;
+    g.open=true;g.anim=1;for(let r=0;r<GROUND;r++)if(tile(g.x,r)===3)setT(g.x,r,0);
+    L.cp=g.x+1;
+    for(let r=2;r<GROUND;r+=2)puff(g.x*T+T/2,r*T,WORLDS[L.wi].col,6,3);
+    hud(true);st='play';jumpBuf=0;
+  },1300);
+}
+
+/* ================= VINST / FÖRLUST ================= */
+function win(){
+  st='win';SND.win();hud(false);
+  const ratio=L.asked?L.first/L.asked:1,stars=ratio>=.9?3:ratio>=.7?2:1;
+  save.stars[L.wi]=Math.max(save.stars[L.wi]||0,stars);
+  save.done[L.wi]=true;persist();
+  const last=L.wi===WORLDS.length-1;
+  showMsg(`<div style="font-size:60px">😄</div><h2>${last?'Du klarade hela kapitlet!':'Banan klar!'}</h2>
+   <div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+   <p>Poäng: <b>${L.score}</b> · Mynt: <b>${L.coinsN}</b> · Rätt direkt: <b>${L.first}/${L.asked}</b> · Fick hjälp: <b>${L.helps}</b></p>
+   <p style="margin-top:6px;opacity:.75">${stars===3?'Nästan allt rätt på första försöket – superbra!':'Spela igen för att jaga tre stjärnor! (minst 90 % rätt direkt)'}</p>
+   <div style="margin-top:14px">${last?'':`<button class="btn" id="nextB">Nästa värld ▶</button>`}
+   <button class="btn alt" id="againB">Spela igen ↻</button><button class="btn alt" id="menuB">Meny</button></div>`);
+  if(!last)$('nextB').onclick=()=>{const n=L.wi+1;if(isOpen(n))startLevel(n);else askUnlock(n)};
+  $('againB').onclick=()=>startLevel(L.wi);$('menuB').onclick=menu;
+}
+function gameOver(){
+  st='gameover';hud(false);
+  showMsg(`<div style="font-size:60px">😵</div><h2>Aj då, slut på hjärtan!</h2>
+   <p>Du har öppnat ${L.gates.filter(g=>g.open).length} av ${L.gates.length} portar. Ge inte upp!</p>
+   <div style="margin-top:14px"><button class="btn" id="contB">Fortsätt från senaste porten ▶</button><button class="btn alt" id="againB">Börja om banan ↻</button><button class="btn alt" id="menuB">Meny</button></div>`);
+  $('contB').onclick=()=>{
+    L.hearts=MAXH;L.score=Math.floor(L.score/2);
+    for(const g of L.gates)if(!g.open)g.qs=fillQs(L.wi,makePool(L.wi,QPG));
+    spawnPlayer();p.inv=90;hideMsg();st='play';hud(true);
+  };
+  $('againB').onclick=()=>startLevel(L.wi);$('menuB').onclick=menu;
+}
+function askUnlock(i){
+  if(i>=WORLDS.length)return;
+  const w=WORLDS[i];
+  $('menu').classList.add('hidden');hud(false);st='menu';
+  showMsg(`<div class="stickerCard" id="ulCard" style="margin:0 auto">
+    <div class="stk">🔒</div><div class="stkTitle">${i+1}. ${w.name}</div>
+    <p>Den här världen öppnas när du klarat <b>värld ${i}</b>.<br>Läraren kan också låsa upp den direkt med sin kod.</p>
+    <div class="tbox"><input id="ulCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Lärarkod"><button class="btn" id="ulOk">Lås upp</button></div>
+    <div id="ulMsg" style="min-height:22px;margin-top:8px;font-weight:bold;color:#8a2a00"></div></div>
+    <div style="margin-top:18px"><button class="btn alt" id="ulBack">Till menyn</button></div>`);
+  $('msgBody').classList.add('bare');
+  const go=()=>{
+    if($('ulCode').value.trim()===teacherCode()){save.teach[i]=true;persist();SND.right();$('msgBody').classList.remove('bare');startLevel(i)}
+    else{SND.wrong();$('ulMsg').textContent='Fel kod – det är läraren som låser upp 🙂';$('ulCode').value='';const c=$('ulCard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}
+  };
+  $('ulOk').onclick=go;$('ulCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()});
+  $('ulBack').onclick=()=>{$('msgBody').classList.remove('bare');menu()};
+  setTimeout(()=>$('ulCode').focus(),50);
+}
+function teacherPanel(){
+  $('menu').classList.add('hidden');
+  showMsg(`<h2>🔒 Lärarinställningar</h2><p style="margin-bottom:10px">Skriv lärarkoden för att öppna.</p>
+   <div class="tbox" style="transform:none"><input id="tp1" type="password" inputmode="numeric" placeholder="Lärarkod"><button class="btn" id="tpOk">Öppna</button></div>
+   <div id="tpMsg" style="min-height:22px;margin-top:8px;color:#b3261e;font-weight:bold"></div>
+   <div id="tpBody"></div>
+   <div style="margin-top:10px"><button class="btn alt" id="tpBack">Tillbaka</button></div>`);
+  $('tpBack').onclick=menu;
+  const open=()=>{
+    if($('tp1').value.trim()!==teacherCode()){$('tpMsg').textContent='Fel kod';return}
+    $('tpMsg').textContent='';
+    $('tpBody').innerHTML=`<div class="how" style="text-align:left">
+      <p><b>Framsteg på den här datorn</b></p>
+      <p style="font-size:14px;margin:4px 0 8px">Klarade världar: ${save.done.filter(Boolean).length} av ${WORLDS.length} · Öppna: ${WORLDS.filter((_,i)=>isOpen(i)).length} av ${WORLDS.length}</p>
+      <button class="btn alt" id="tpReset">Nollställ framsteg</button>
+      <div id="tpOkMsg" style="min-height:22px;margin-top:6px;color:#2e7d32;font-weight:bold"></div></div>`;
+    $('tpReset').onclick=()=>{save={v:4,done:[],teach:[],stars:[]};persist();$('tpOkMsg').textContent='Framstegen nollställda ✔'};
+  };
+  $('tpOk').onclick=open;$('tp1').addEventListener('keydown',e=>{if(e.key==='Enter')open()});
+  setTimeout(()=>$('tp1').focus(),50);
+}
+function showMsg(h){$('msgBody').classList.remove('bare');$('msgBody').innerHTML=h;$('msg').classList.remove('hidden')}
+function hideMsg(){$('msg').classList.add('hidden')}
+
+function menu(){
+  st='menu';hideMsg();hud(false);$('qm').classList.add('hidden');$('menu').classList.remove('hidden');
+  $('worlds').innerHTML=WORLDS.map((w,i)=>{const open=isOpen(i),s=save.stars[i]||0;
+    return `<button class="world ${open?'':'locked'}" data-i="${i}" style="background:linear-gradient(160deg,${w.col},${w.hill2})">
+    <span class="n">${open?i+1:'🔒'}</span><b>${w.name}</b><small>${w.topic}</small>
+    ${!open?'<div class="waitTag">Klara förra världen<br>eller lärarkod 🔑</div>':`<div class="st">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</div>`}</button>`}).join('');
+  [...$('worlds').children].forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(isOpen(i)){$('menu').classList.add('hidden');startLevel(i)}else askUnlock(i)});
+  $('teachBtn').onclick=e=>{e.preventDefault();teacherPanel()};
+  // bakgrund i menyn
+  if(!L)buildLevel(0);
+}
+
+/* ================= RITA ================= */
+function shade(hex,amt){let c=parseInt(hex.slice(1),16);let r=Math.max(0,Math.min(255,(c>>16)+amt)),g=Math.max(0,Math.min(255,((c>>8)&255)+amt)),b=Math.max(0,Math.min(255,(c&255)+amt));return`rgb(${r},${g},${b})`}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+
+function render(){
+  ctx.setTransform(scale,0,0,scale,0,0);
+  const w=WORLDS[L?L.wi:0];
+  const cx=st==='menu'?frame*1.5:camX;
+  // himmel
+  const g=ctx.createLinearGradient(0,0,0,VH);g.addColorStop(0,w.sky[0]);g.addColorStop(1,w.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+  // sol
+  ctx.fillStyle='rgba(255,240,150,.85)';ctx.beginPath();ctx.arc(VW-110,90,44,0,7);ctx.fill();
+  // moln
+  ctx.fillStyle='rgba(255,255,255,.8)';
+  for(let i=0;i<7;i++){const x=((i*290-cx*.15)%(VW+400)+VW+400)%(VW+400)-200,y=50+(i*53)%140;
+    ctx.beginPath();ctx.arc(x,y,24,0,7);ctx.arc(x+28,y-12,30,0,7);ctx.arc(x+58,y,24,0,7);ctx.fill()}
+  // kullar
+  for(const [col,par,base,amp] of [[w.hill,.2,VH*.55,50],[w.hill2,.4,VH*.68,35]]){
+    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,VH);
+    for(let x=0;x<=VW+20;x+=20){const wx=x+cx*par;ctx.lineTo(x,base+Math.sin(wx*.006)*amp+Math.sin(wx*.017)*amp*.4)}
+    ctx.lineTo(VW,VH);ctx.fill()}
+  if(!L||st==='menu'&&!p){return}
+  if(st==='menu'){ctx.fillStyle=w.ground;ctx.fillRect(0,GROUND*T,VW,VH);ctx.fillStyle=w.grass;ctx.fillRect(0,GROUND*T,VW,10);return}
+  ctx.save();ctx.translate(-Math.round(camX),0);
+  const c0=Math.max(0,Math.floor(camX/T)-1),c1=Math.min(L.W-1,Math.ceil((camX+VW)/T)+1);
+  for(let tx=c0;tx<=c1;tx++)for(let ty=0;ty<ROWS;ty++){
+    const v=L.t[ty*L.W+tx];if(!v||v===3)continue;const x=tx*T,y=ty*T;
+    if(v===1){ctx.fillStyle=w.ground;ctx.fillRect(x,y,T,T);
+      ctx.fillStyle=shade(w.ground,-25);ctx.fillRect(x+6+(tx*7%17),y+12+(ty*5%15),5,5);ctx.fillRect(x+24-(tx*3%9),y+28-(ty*7%10),4,4);
+      if(!SOLID(tile(tx,ty-1))){ctx.fillStyle=w.grass;ctx.fillRect(x,y,T,11);ctx.fillStyle=shade(w.grass,-30);ctx.fillRect(x,y+11,T,3);
+        ctx.fillStyle=w.grass;for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(x+5+k*10,y+11,5,0,Math.PI);ctx.fill()}}}
+    else if(v===2){ctx.fillStyle='#c8603a';ctx.fillRect(x,y,T,T);ctx.strokeStyle='#8a3a1e';ctx.lineWidth=2;
+      ctx.strokeRect(x+1,y+1,T-2,T-2);ctx.beginPath();ctx.moveTo(x,y+T/2);ctx.lineTo(x+T,y+T/2);ctx.moveTo(x+T/2,y);ctx.lineTo(x+T/2,y+T/2);ctx.moveTo(x+T/4,y+T/2);ctx.lineTo(x+T/4,y+T);ctx.moveTo(x+3*T/4,y+T/2);ctx.lineTo(x+3*T/4,y+T);ctx.stroke()}
+    else if(v===4){const b=Math.sin(frame*.08+tx)*1.5;ctx.fillStyle='#ffc21a';rr(x+1,y+1+b,T-2,T-2,6);ctx.fill();ctx.strokeStyle='#b07800';ctx.lineWidth=3;ctx.stroke();
+      ctx.fillStyle='#fff';ctx.font='bold 26px Trebuchet MS';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',x+T/2,y+T/2+2+b)}
+    else if(v===5){ctx.fillStyle='#a2713f';rr(x+1,y+1,T-2,T-2,6);ctx.fill();ctx.strokeStyle='#6d4620';ctx.lineWidth=3;ctx.stroke()}
+  }
+  // portar
+  for(const gt of L.gates){
+    if(gt.open&&gt.anim<=0)continue;const x=gt.x*T;if(x<camX-80||x>camX+VW+80)continue;
+    const a=gt.open?gt.anim:1;ctx.globalAlpha=a;const h=GROUND*T*(gt.open?a:1),y0=GROUND*T-h;
+    const gg=ctx.createLinearGradient(x,0,x+T,0);gg.addColorStop(0,shade(w.col,-40));gg.addColorStop(.5,w.col);gg.addColorStop(1,shade(w.col,-40));
+    ctx.fillStyle=gg;ctx.fillRect(x+4,y0,T-8,h);
+    ctx.fillStyle='rgba(255,255,255,.25)';for(let yy=y0+((frame*1.5)%30)-30;yy<GROUND*T;yy+=30){ctx.fillRect(x+4,Math.max(y0,yy),T-8,8)}
+    ctx.fillStyle='#3a2d6e';ctx.fillRect(x,y0,5,h);ctx.fillRect(x+T-5,y0,5,h);
+    if(!gt.open){const sy=(GROUND-2.2)*T+Math.sin(frame*.07)*4;
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+T/2,sy,26,0,7);ctx.fill();ctx.strokeStyle='#3a2d6e';ctx.lineWidth=4;ctx.stroke();
+      ctx.fillStyle=w.col;ctx.font='bold 34px Trebuchet MS';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',x+T/2,sy+2);
+      ctx.fillStyle='#fff';ctx.font='bold 16px Trebuchet MS';ctx.fillText(gt.n+'/'+L.gates.length,x+T/2,sy-44)}
+    ctx.globalAlpha=1;
+  }
+  // flagga
+  const fx=L.flagX*T+T/2;ctx.fillStyle='#ddd';ctx.fillRect(fx-3,(GROUND-8)*T,6,8*T);ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(fx,(GROUND-8)*T,8,0,7);ctx.fill();
+  ctx.fillStyle=w.col;ctx.beginPath();const fw=Math.sin(frame*.1)*6;ctx.moveTo(fx+3,(GROUND-7.8)*T);ctx.quadraticCurveTo(fx+30,(GROUND-7.4)*T+fw,fx+60,(GROUND-7.1)*T);ctx.lineTo(fx+3,(GROUND-6.4)*T);ctx.fill();
+  ctx.font='22px serif';ctx.textAlign='center';ctx.fillText('🏁',fx+28,(GROUND-6.9)*T);
+  // mynt
+  for(const c of L.coins){if(c.got||c.x<camX-40||c.x>camX+VW+40)continue;const s=Math.abs(Math.cos(frame*.06+c.x*.01));
+    ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.ellipse(c.x,c.y,Math.max(2,11*s),12,0,0,7);ctx.fill();ctx.strokeStyle='#c98f00';ctx.lineWidth=2.5;ctx.stroke()}
+  // fiender
+  for(const e of L.enemies){if(e.x<camX-60||e.x>camX+VW+60)continue;
+    const sq=e.dead?Math.min(1,e.dead/5):0,h=e.h*(1-sq*.7),y=e.y+e.h-h,wob=e.dead?0:Math.sin(frame*.2+e.x)*2;
+    ctx.globalAlpha=e.dead?1-e.dead/30:1;
+    ctx.fillStyle=shade(w.col,-60);ctx.beginPath();ctx.ellipse(e.x+e.w/2,y+h*.55,e.w/2+2,h*.55+wob*.5,0,Math.PI,0);ctx.lineTo(e.x+e.w+2,e.y+e.h);ctx.lineTo(e.x-2,e.y+e.h);ctx.fill();
+    if(!e.dead){const d=e.vx>0?3:-3;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.x+e.w/2-7+d,y+12,5,0,7);ctx.arc(e.x+e.w/2+7+d,y+12,5,0,7);ctx.fill();
+      ctx.fillStyle='#000';ctx.beginPath();ctx.arc(e.x+e.w/2-7+d*1.4,y+13,2.4,0,7);ctx.arc(e.x+e.w/2+7+d*1.4,y+13,2.4,0,7);ctx.fill();
+      ctx.strokeStyle='#000';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(e.x+e.w/2-12+d,y+4);ctx.lineTo(e.x+e.w/2-3+d,y+8);ctx.moveTo(e.x+e.w/2+12+d,y+4);ctx.lineTo(e.x+e.w/2+3+d,y+8);ctx.stroke();
+      ctx.beginPath();ctx.arc(e.x+e.w/2+d,y+25,5,Math.PI*1.15,Math.PI*1.85);ctx.stroke()}
+    ctx.globalAlpha=1}
+  // spelare
+  drawPlayer();
+  // partiklar
+  for(const q of particles){
+    if(q.txt){ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.col;ctx.font='bold 20px Trebuchet MS';ctx.textAlign='center';ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=3;ctx.strokeText(q.txt,q.x,q.y);ctx.fillText(q.txt,q.x,q.y)}
+    else if(q.coin){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.ellipse(q.x,q.y,Math.abs(Math.cos(q.life*.4))*11+2,12,0,0,7);ctx.fill()}
+    else{ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.col;ctx.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s)}
+    ctx.globalAlpha=1}
+  ctx.restore();
+}
+
+function drawPlayer(){
+  if(p.inv>0&&Math.floor(p.inv/5)%2===0&&st==='play')return;
+  const cx=p.x+p.w/2,cy=p.y+p.h/2,r=17;
+  const sx=1+p.squash*.03,sy=1-p.squash*.03;
+  ctx.save();ctx.translate(cx,p.y+p.h);ctx.scale(sx,sy);ctx.translate(0,-p.h/2);ctx.rotate(p.vx*.05);
+  // skugga
+  ctx.fillStyle='rgba(0,0,0,.15)';
+  // kropp
+  const g=ctx.createRadialGradient(-5,-6,3,0,0,r+2);g.addColorStop(0,'#fff2a0');g.addColorStop(.55,'#ffd93b');g.addColorStop(1,'#f5a31a');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.strokeStyle='#c27a00';ctx.lineWidth=2;ctx.stroke();
+  const f=p.face*3,hurtF=p.inv>70,air=!p.onGround,done=st==='win';
+  // kinder
+  ctx.fillStyle='rgba(255,110,110,.45)';ctx.beginPath();ctx.arc(-10+f*.6,5,4,0,7);ctx.arc(10+f*.6,5,4,0,7);ctx.fill();
+  // ögon
+  ctx.fillStyle='#3a2410';
+  const blink=(frame%220)<7;
+  if(hurtF){ctx.strokeStyle='#3a2410';ctx.lineWidth=2.5;for(const ex of [-6,6]){ctx.beginPath();ctx.moveTo(ex+f-3,-7);ctx.lineTo(ex+f+3,-1);ctx.moveTo(ex+f+3,-7);ctx.lineTo(ex+f-3,-1);ctx.stroke()}}
+  else if(done){ctx.strokeStyle='#3a2410';ctx.lineWidth=2.5;for(const ex of [-6,6]){ctx.beginPath();ctx.arc(ex+f,-3,4,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}}
+  else{ctx.beginPath();ctx.ellipse(-6+f,-4,2.8,blink?.6:4.6,0,0,7);ctx.ellipse(6+f,-4,2.8,blink?.6:4.6,0,0,7);ctx.fill();
+    if(!blink){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-5+f,-6,1.2,0,7);ctx.arc(7+f,-6,1.2,0,7);ctx.fill()}}
+  // mun
+  ctx.strokeStyle='#3a2410';ctx.lineWidth=2.5;ctx.fillStyle='#7a2a1a';
+  if(hurtF){ctx.beginPath();ctx.arc(f,11,6,Math.PI*1.15,Math.PI*1.85);ctx.stroke()}
+  else if(air){ctx.beginPath();ctx.ellipse(f,7,3.5,4.5,0,0,7);ctx.fill()}
+  else{ctx.beginPath();ctx.arc(f,2,8,Math.PI*.15,Math.PI*.85);ctx.fill();ctx.stroke()}
+  ctx.restore();
+}
+
+/* ================= LOOP ================= */
+let last=performance.now(),accT=0;
+function loop(now){accT+=Math.min(5,(now-last)/16.667);last=now;while(accT>=1){update();accT--}if(L)render();requestAnimationFrame(loop)}
+
+/* ================= INPUT ================= */
+const KL=['ArrowLeft','a','A'],KR=['ArrowRight','d','D'],KJ=['ArrowUp','w','W',' ','Spacebar'];
+addEventListener('keydown',e=>{
+  if(st==='question'){if(!$('sticker').classList.contains('hidden'))return;const n=parseInt(e.key);if(n>=1&&n<=4){const b=$('qopts').children[n-1];if(b)answer(b)}return}
+  if(st==='intro'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('goBtn').click();return}
+  if(KL.includes(e.key))keys.left=true;
+  if(KR.includes(e.key))keys.right=true;
+  if(KJ.includes(e.key)){if(!keys.jump)jumpBuf=8;keys.jump=true;e.preventDefault()}
+  if(e.key==='ArrowDown')e.preventDefault();
+});
+addEventListener('keyup',e=>{if(KL.includes(e.key))keys.left=false;if(KR.includes(e.key))keys.right=false;if(KJ.includes(e.key))keys.jump=false});
+addEventListener('blur',()=>{keys.left=keys.right=keys.jump=false});
+function tbtn(id,k){const b=$(id);
+  const on=e=>{e.preventDefault();if(k==='jump'&&!keys.jump)jumpBuf=8;keys[k]=true;b.classList.add('on')};
+  const off=e=>{e.preventDefault();keys[k]=false;b.classList.remove('on')};
+  b.addEventListener('touchstart',on,{passive:false});b.addEventListener('touchend',off,{passive:false});b.addEventListener('touchcancel',off,{passive:false});
+  b.addEventListener('mousedown',on);b.addEventListener('mouseup',off);b.addEventListener('mouseleave',off)}
+tbtn('tL','left');tbtn('tR','right');tbtn('tJ','jump');
+$('hMenu').onclick=()=>{if(st==='play')menu()};
+$('hSnd').onclick=()=>{muted=!muted;$('hSnd').textContent=muted?'🔇':'🔊'};
+
+resize();menu();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
